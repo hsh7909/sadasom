@@ -1,0 +1,643 @@
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --paper:#FBF8F1;
+    --paper-2:#F3EEE1;
+    --ink:#242121;
+    --ink-soft:#6B6459;
+    --line:#DED5C0;
+    --blue:#3D74B8;
+    --blue-deep:#2A5586;
+    --gold:#B08B2A;
+    --gold-soft:#F1E4BC;
+    --rust:#A24D2C;
+    --rust-soft:#F3DED2;
+  }
+
+  *{ box-sizing:border-box; }
+  #qaaraan-root{
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100%;
+    padding:0;
+    -webkit-font-smoothing:antialiased;
+  }
+  #qaaraan-root .wrap{ max-width:1400px; margin:0 auto; padding:28px 20px 60px; }
+
+  /* ---------- header ---------- */
+  .qr-header{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:20px;
+    border-bottom:2px solid var(--ink); padding-bottom:18px; margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  .qr-title-block{ display:flex; align-items:center; gap:14px; }
+  .qr-seal{
+    width:52px; height:52px; border-radius:50%;
+    background:conic-gradient(from 180deg, var(--blue), var(--blue-deep), var(--blue));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-family:'Fraunces',serif; font-weight:700; font-size:20px;
+    box-shadow:0 0 0 3px var(--paper), 0 0 0 4px var(--ink);
+    flex-shrink:0;
+  }
+  .qr-title-block h1{
+    font-family:'Fraunces',serif; font-weight:600; font-size:32px; margin:0; letter-spacing:-0.01em;
+  }
+  .qr-title-block p{ margin:2px 0 0; color:var(--ink-soft); font-size:13px; letter-spacing:.04em; text-transform:uppercase; }
+  .qr-header-right{ display:flex; align-items:center; gap:10px; }
+  .qr-year-switch{ display:flex; gap:6px; align-items:center; }
+  .qr-year-btn{
+    font-family:'IBM Plex Mono',monospace; font-size:14px; font-weight:600;
+    padding:8px 16px; border:1.5px solid var(--ink); background:transparent; color:var(--ink);
+    cursor:pointer; border-radius:3px; transition:all .15s;
+  }
+  .qr-year-btn.active{ background:var(--ink); color:var(--paper); }
+  .qr-year-btn:hover:not(.active){ background:var(--paper-2); }
+  .qr-year-add{
+    font-family:'IBM Plex Mono',monospace; font-size:14px;
+    padding:8px 12px; border:1.5px dashed var(--ink-soft); background:transparent; color:var(--ink-soft);
+    cursor:pointer; border-radius:3px;
+  }
+  .qr-year-add:hover{ border-color:var(--ink); color:var(--ink); }
+  .qr-gear{
+    width:38px; height:38px; border-radius:50%; border:1.5px solid var(--ink); background:transparent;
+    cursor:pointer; font-size:16px; display:flex; align-items:center; justify-content:center; color:var(--ink);
+  }
+  .qr-gear:hover{ background:var(--paper-2); }
+
+  /* ---------- connection banner ---------- */
+  .qr-conn{
+    display:flex; align-items:center; gap:10px; padding:8px 14px; border-radius:4px; margin-bottom:16px;
+    font-size:13px; font-family:'IBM Plex Mono',monospace;
+  }
+  .qr-conn.ok{ background:var(--gold-soft); color:#6B5416; border:1px solid var(--gold); }
+  .qr-conn.err{ background:var(--rust-soft); color:var(--rust); border:1px solid var(--rust); }
+  .qr-conn.pending{ background:var(--paper-2); color:var(--ink-soft); border:1px solid var(--line); }
+  .qr-conn-dot{ width:8px; height:8px; border-radius:50%; background:currentColor; flex-shrink:0; }
+  .qr-conn a{ color:inherit; text-decoration:underline; }
+
+  /* ---------- summary stats ---------- */
+  .qr-stats{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:1px;
+    background:var(--line); border:1px solid var(--line); margin-bottom:24px;
+  }
+  .qr-stat{ background:var(--paper); padding:16px 18px; }
+  .qr-stat .label{ font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--ink-soft); margin-bottom:6px; }
+  .qr-stat .value{ font-family:'IBM Plex Mono',monospace; font-size:26px; font-weight:600; color:var(--ink); }
+  .qr-stat .value.blue{ color:var(--blue-deep); }
+  .qr-stat .value.gold{ color:var(--gold); }
+
+  /* ---------- toolbar ---------- */
+  .qr-toolbar{
+    display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px;
+  }
+  .qr-search{
+    flex:1; min-width:200px; font-family:'Inter'; font-size:14px;
+    padding:9px 14px; border:1.5px solid var(--line); border-radius:4px; background:#fff;
+    color:var(--ink); outline:none;
+  }
+  .qr-search:focus{ border-color:var(--blue); }
+  .qr-select{
+    font-family:'Inter'; font-size:14px; padding:9px 10px; border:1.5px solid var(--line);
+    border-radius:4px; background:#fff; color:var(--ink); outline:none; cursor:pointer;
+  }
+  .qr-select:focus{ border-color:var(--blue); }
+  .qr-btn-primary{
+    font-family:'Inter'; font-weight:600; font-size:14px; padding:9px 18px;
+    background:var(--blue-deep); color:#fff; border:none; border-radius:4px; cursor:pointer;
+    white-space:nowrap;
+  }
+  .qr-btn-primary:hover{ background:var(--blue); }
+  .qr-btn-primary:disabled{ opacity:.5; cursor:not-allowed; }
+
+  /* ---------- table ---------- */
+  .qr-table-scroll{
+    border:1px solid var(--ink); border-radius:4px; overflow:auto; max-height:70vh; background:#fff;
+  }
+  table.qr-table{ border-collapse:collapse; width:100%; min-width:1500px; font-size:13px; }
+  table.qr-table th, table.qr-table td{
+    border-bottom:1px solid var(--line); border-right:1px solid var(--line);
+    padding:0; text-align:left; white-space:nowrap;
+  }
+  table.qr-table thead th{
+    position:sticky; top:0; background:var(--ink); color:var(--paper); z-index:3;
+    font-family:'Inter'; font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.05em;
+    padding:10px 10px;
+  }
+  table.qr-table thead th.month-th{ text-align:center; min-width:56px; }
+  table.qr-table tbody td{ padding:6px 10px; }
+  table.qr-table tbody tr:nth-child(even){ background:#FCFAF4; }
+  table.qr-table tbody tr:hover{ background:var(--gold-soft); }
+  td.sticky-col, th.sticky-col{
+    position:sticky; left:0; background:inherit; z-index:2; box-shadow:2px 0 0 var(--ink);
+  }
+  thead th.sticky-col{ background:var(--ink); z-index:4; }
+  td.no-col{ color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; font-size:12px; text-align:right; padding-right:8px; }
+
+  .qr-cell-input{
+    font-family:'Inter'; font-size:13px; border:1px solid transparent; background:transparent;
+    width:100%; padding:4px 6px; border-radius:3px; color:var(--ink);
+  }
+  .qr-cell-input:hover{ border-color:var(--line); }
+  .qr-cell-input:focus{ border-color:var(--blue); outline:none; background:#fff; }
+  .qr-cell-input.name-input{ font-weight:600; min-width:170px; }
+  .qr-cell-input.amount-input{ font-family:'IBM Plex Mono',monospace; width:60px; text-align:right; }
+  .qr-cell-input.meta-input{ min-width:110px; color:var(--ink-soft); }
+
+  .qr-stamp{
+    width:38px; height:38px; border-radius:50%; border:1.5px dashed var(--line);
+    background:transparent; cursor:pointer; margin:0 auto; display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono',monospace; font-size:11px; font-weight:600; color:var(--ink-soft);
+    transition:transform .1s;
+  }
+  .qr-stamp:hover{ transform:scale(1.08); border-color:var(--blue); color:var(--blue); }
+  .qr-stamp.paid{
+    border:1.5px solid var(--gold); background:var(--gold-soft); color:var(--gold);
+    transform:rotate(-6deg);
+  }
+  .qr-stamp.paid:hover{ transform:rotate(-6deg) scale(1.08); }
+
+  td.total-col{ font-family:'IBM Plex Mono',monospace; font-weight:700; text-align:right; padding-right:12px; color:var(--blue-deep); }
+  td.avg-col{ font-family:'IBM Plex Mono',monospace; text-align:right; padding-right:12px; color:var(--ink-soft); }
+
+  .qr-del{
+    background:none; border:none; color:var(--rust); cursor:pointer; font-size:16px; padding:2px 8px;
+    border-radius:3px; opacity:.5;
+  }
+  .qr-del:hover{ opacity:1; background:var(--rust-soft); }
+
+  .qr-foot{ display:flex; justify-content:space-between; align-items:center; margin-top:12px; font-size:12px; color:var(--ink-soft); flex-wrap:wrap; gap:8px; }
+  .qr-legend{ display:flex; gap:16px; align-items:center; }
+  .qr-legend span{ display:inline-flex; align-items:center; gap:6px; }
+  .qr-dot{ width:12px; height:12px; border-radius:50%; display:inline-block; }
+  .qr-dot.paid{ background:var(--gold-soft); border:1.5px solid var(--gold); }
+  .qr-dot.unpaid{ background:transparent; border:1.5px dashed var(--line); }
+
+  .qr-empty{ padding:60px 20px; text-align:center; color:var(--ink-soft); }
+  .qr-empty b{ color:var(--ink); }
+
+  /* ---------- setup / settings modal ---------- */
+  .qr-modal-backdrop{
+    position:fixed; inset:0; background:rgba(36,33,33,.55); z-index:50;
+    display:flex; align-items:center; justify-content:center; padding:20px;
+  }
+  .qr-modal{
+    background:var(--paper); border:1.5px solid var(--ink); border-radius:6px; max-width:520px; width:100%;
+    padding:28px; box-shadow:0 20px 60px rgba(0,0,0,.3);
+  }
+  .qr-modal h2{ font-family:'Fraunces',serif; font-size:22px; margin:0 0 6px; }
+  .qr-modal p{ font-size:13.5px; color:var(--ink-soft); line-height:1.5; margin:0 0 14px; }
+  .qr-modal ol{ font-size:13px; color:var(--ink); padding-left:18px; margin:0 0 16px; line-height:1.7; }
+  .qr-modal input{
+    width:100%; font-family:'IBM Plex Mono',monospace; font-size:13px; padding:10px 12px;
+    border:1.5px solid var(--line); border-radius:4px; margin-bottom:10px; outline:none;
+  }
+  .qr-modal input:focus{ border-color:var(--blue); }
+  .qr-modal-actions{ display:flex; gap:8px; justify-content:flex-end; margin-top:6px; }
+  .qr-btn-ghost{
+    font-family:'Inter'; font-size:13px; padding:8px 16px; background:transparent; color:var(--ink-soft);
+    border:1.5px solid var(--line); border-radius:4px; cursor:pointer;
+  }
+  .qr-btn-ghost:hover{ border-color:var(--ink); color:var(--ink); }
+  .qr-modal-error{ font-size:12.5px; color:var(--rust); margin:-4px 0 10px; }
+
+  @media (max-width:640px){
+    .qr-title-block h1{ font-size:24px; }
+    .qr-stats{ grid-template-columns:repeat(2,1fr); }
+  }
+</style>
+
+<div id="qaaraan-root">
+  <div class="wrap">
+    <div class="qr-header">
+      <div class="qr-title-block">
+        <div class="qr-seal">Q</div>
+        <div>
+          <h1>Qaaraanka</h1>
+          <p>Diiwaanka Bilaha — Monthly Ledger, Sada Som</p>
+        </div>
+      </div>
+      <div class="qr-header-right">
+        <div class="qr-year-switch" id="yearSwitch"></div>
+        <button class="qr-gear" id="settingsBtn" title="Database settings">⚙</button>
+      </div>
+    </div>
+
+    <div id="connBanner"></div>
+    <div class="qr-stats" id="statsRow"></div>
+
+    <div class="qr-toolbar">
+      <input class="qr-search" id="searchBox" type="text" placeholder="Search by name, resident (deegaanka), or collector…" />
+      <select class="qr-select" id="collectorFilter"></select>
+      <button class="qr-btn-primary" id="addMemberBtn">+ Add Member</button>
+    </div>
+
+    <div class="qr-table-scroll">
+      <table class="qr-table" id="ledgerTable"></table>
+    </div>
+
+    <div class="qr-foot">
+      <div class="qr-legend">
+        <span><span class="qr-dot paid"></span> Paid this month</span>
+        <span><span class="qr-dot unpaid"></span> Unpaid — click to mark paid</span>
+      </div>
+      <div id="saveStatus">—</div>
+    </div>
+  </div>
+  <div id="modalHost"></div>
+</div>
+
+<script>
+(function(){
+  const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const MONTH_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const SEED_2025 = [{"name": "Mohamed Sharif Axmed", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": 10.0, "October": 10.0, "November": 10.0, "December": 10.0}}, {"name": "Cabdi adan isxaaq", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Mursal macalin", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Xussen dhahir", "amount": 10.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": null, "April": 10.0, "May": 10.0, "June": 10.0, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "sheikh Mukhtaar", "amount": 10.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": 10.0, "October": 10.0, "November": 10.0, "December": 10.0}}, {"name": "Sheikh isaaq xasan", "amount": 10.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Cusmaan sharif", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": 10.0, "October": 10.0, "November": 10.0, "December": 10.0}}, {"name": "Abukar C.lahi", "amount": 10.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "xusen madey", "amount": 10.0, "resident": "Radeerka", "collector": "Ibrahim Cabdulahi", "months": {"January": 10.0, "February": null, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Caliyow Madey", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": 10.0, "October": 10.0, "November": 10.0, "December": 10.0}}, {"name": "Maxamed xuseen Dhahir", "amount": 10.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 10.0, "February": null, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Muslimo Cali", "amount": 10.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Mursal Aliyow", "amount": 10.0, "resident": "Radeerka", "collector": "Ibrahim Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Xawo isack Sheq Sh", "amount": 10.0, "resident": "holwadag", "collector": "Ibrahim Cabdulahi", "months": {"January": 10.0, "February": null, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Adan MANUR", "amount": 10.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Fadumo sharif Axmed", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": null, "October": null, "November": null, "December": null}}, {"name": "Farax Sh, bare", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Jamal Cali", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Xusenn C. raxman", "amount": 10.0, "resident": "Radeerka", "collector": "Ibrahim Cabdulahi", "months": {"January": 10.0, "February": null, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Hussein  madyarow", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": 10.0, "October": 10.0, "November": 10.0, "December": 10.0}}, {"name": "C lahi Muxudin", "amount": 10.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": 10.0, "October": 10.0, "November": 10.0, "December": 10.0}}, {"name": "Xaliimo Cabdulahi xusen", "amount": 10.0, "resident": "Taleex", "collector": "Ibrahim Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Cali C. lahi Xusen", "amount": 10.0, "resident": "Radeerka", "collector": "Ibrahim Cabdulahi", "months": {"January": 10.0, "February": null, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Nuur adan", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": 10.0, "October": 10.0, "November": 10.0, "December": 10.0}}, {"name": "Ibdow Xasanow", "amount": 10.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Cadnaan mukhtaar", "amount": 10.0, "resident": "Radeerka", "collector": "Ibrahim Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Xabiib shariif bare", "amount": 10.0, "resident": "xamar jajab", "collector": "Ibrahim Cabdulahi", "months": {"January": 5.0, "February": 10.0, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Aadan Humow", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": 10.0, "October": 10.0, "November": 10.0, "December": null}}, {"name": "Ibrahim c.raxman", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": 10.0, "October": 10.0, "November": 10.0, "December": null}}, {"name": "Xaawo Geedi shaambow", "amount": 5.0, "resident": "Radeerka", "collector": "Ibrahim Cabdulahi", "months": {"January": 5.0, "February": null, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Ismacil keerow", "amount": 10.0, "resident": "Radeerka", "collector": "Ibrahim Cabdulahi", "months": {"January": 10.0, "February": null, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Shariif isxaaq Cabdow", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Maxamed Deeq Cali", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": 10.0, "July": 10.0, "August": 10.0, "September": 10.0, "October": 10.0, "November": null, "December": null}}, {"name": "Madiino ibrahim", "amount": 10.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Muxsin C.lahi", "amount": 10.0, "resident": "Radeerka", "collector": "Ibrahim Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": 10.0, "April": 10.0, "May": 10.0, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Mursal Xussen", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": null, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Abdullahi Sharif Ahmed", "amount": 10.0, "resident": "MADIINO", "collector": "Hussein S hariif", "months": {"January": 10.0, "February": null, "March": null, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Maxamed Haamid Wardheere", "amount": 10.0, "resident": "Radeerka", "collector": "Ibrahim Cabdulahi", "months": {"January": 10.0, "February": 10.0, "March": 5.0, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}, {"name": "Cali Ismaciil Xusen", "amount": 5.0, "resident": "Ceelsha", "collector": "Abuukar Cabdulahi", "months": {"January": 5.0, "February": 5.0, "March": 5.0, "April": null, "May": null, "June": null, "July": null, "August": null, "September": null, "October": null, "November": null, "December": null}}];
+
+  function safeLocalStorage(){
+    try{
+      const t = '__qr_test__';
+      window.localStorage.setItem(t,'1');
+      window.localStorage.removeItem(t);
+      return window.localStorage;
+    }catch(e){ return null; }
+  }
+  const LS = safeLocalStorage();
+  let memoryUrl = '';
+
+  function getApiUrl(){
+    if(LS) return LS.getItem('qaaraan_api_url') || '';
+    return memoryUrl;
+  }
+  function setApiUrl(url){
+    if(LS) LS.setItem('qaaraan_api_url', url);
+    else memoryUrl = url;
+  }
+
+  let state = {
+    year: '2025',
+    years: ['2025','2026'],
+    roster: {},
+    search: '',
+    collector: 'all',
+    connected: false,
+    connError: ''
+  };
+
+  function emptyRosterFrom(seed){
+    return seed.map(m => ({
+      name: m.name, amount: m.amount, resident: m.resident, collector: m.collector,
+      months: MONTHS.reduce((o,mo)=> (o[mo]=null, o), {})
+    }));
+  }
+  function newMember(){
+    return { name:'New member', amount:10, resident:'', collector:'',
+      months: MONTHS.reduce((o,mo)=> (o[mo]=null, o), {}) };
+  }
+
+  /* ---------------- API layer (Google Sheets via Apps Script) ---------------- */
+  async function apiGet(year){
+    const url = getApiUrl();
+    if(!url) throw new Error('no-url');
+    const res = await fetch(url + '?year=' + encodeURIComponent(year));
+    if(!res.ok) throw new Error('http ' + res.status);
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.error || 'unknown error');
+    return json.data;
+  }
+  async function apiSave(year, data){
+    const url = getApiUrl();
+    if(!url) throw new Error('no-url');
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids CORS preflight on Apps Script
+      body: JSON.stringify({ year, data })
+    });
+    if(!res.ok) throw new Error('http ' + res.status);
+    const json = await res.json();
+    if(!json.ok) throw new Error(json.error || 'unknown error');
+  }
+
+  async function testConnection(){
+    const statusEl = document.getElementById('connBanner');
+    const url = getApiUrl();
+    if(!url){
+      state.connected = false;
+      renderConnBanner();
+      openSettingsModal(true);
+      return false;
+    }
+    try{
+      await apiGet('2025');
+      state.connected = true;
+      state.connError = '';
+      renderConnBanner();
+      return true;
+    }catch(err){
+      state.connected = false;
+      state.connError = String(err.message || err);
+      renderConnBanner();
+      return false;
+    }
+  }
+
+  function renderConnBanner(){
+    const el = document.getElementById('connBanner');
+    const url = getApiUrl();
+    if(!url){
+      el.innerHTML = `<div class="qr-conn pending"><span class="qr-conn-dot"></span> No database connected yet — click ⚙ to connect your Google Sheet.</div>`;
+      return;
+    }
+    if(state.connected){
+      el.innerHTML = `<div class="qr-conn ok"><span class="qr-conn-dot"></span> Connected to your live Google Sheet database</div>`;
+    } else {
+      el.innerHTML = `<div class="qr-conn err"><span class="qr-conn-dot"></span> Can't reach the database (${escHtml(state.connError)}). Click ⚙ to check the URL.</div>`;
+    }
+  }
+
+  /* ---------------- year loading ---------------- */
+  async function loadYear(year){
+    try{
+      const data = await apiGet(year);
+      if(data && data.length){
+        state.roster[year] = data;
+        return;
+      }
+      // empty on server: seed it
+      state.roster[year] = year === '2025' ? JSON.parse(JSON.stringify(SEED_2025)) : emptyRosterFrom(SEED_2025);
+      await saveYear(year);
+    }catch(err){
+      // fall back to local seed so the UI still works while disconnected
+      state.roster[year] = state.roster[year] || (year === '2025' ? JSON.parse(JSON.stringify(SEED_2025)) : []);
+    }
+  }
+
+  async function saveYear(year){
+    const statusEl = document.getElementById('saveStatus');
+    try{
+      statusEl.textContent = 'Saving…';
+      await apiSave(year, state.roster[year]);
+      statusEl.textContent = 'Saved to database · ' + new Date().toLocaleTimeString();
+      if(!state.connected){ state.connected = true; renderConnBanner(); }
+    }catch(err){
+      statusEl.textContent = 'Not saved — database not connected';
+      if(state.connected){ state.connected = false; state.connError = String(err.message||err); renderConnBanner(); }
+    }
+  }
+
+  /* ---------------- helpers ---------------- */
+  function fmt(n){
+    if(n === null || n === undefined || isNaN(n)) return '—';
+    return (Math.round(n*100)/100).toLocaleString();
+  }
+  function memberTotal(m){ return MONTHS.reduce((s,mo)=> s + (m.months[mo] ? Number(m.months[mo]) : 0), 0); }
+  function memberPaidCount(m){ return MONTHS.reduce((s,mo)=> s + (m.months[mo] ? 1 : 0), 0); }
+  function memberAvg(m){ const c = memberPaidCount(m); return c ? memberTotal(m)/c : 0; }
+  function currentRoster(){ return state.roster[state.year] || []; }
+  function escHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function escAttr(s){ return escHtml(s); }
+
+  function filteredIndices(){
+    const roster = currentRoster();
+    const q = state.search.trim().toLowerCase();
+    return roster.map((m,i)=>i).filter(i=>{
+      const m = roster[i];
+      if(state.collector !== 'all' && (m.collector||'—') !== state.collector) return false;
+      if(!q) return true;
+      return (m.name||'').toLowerCase().includes(q) ||
+             (m.resident||'').toLowerCase().includes(q) ||
+             (m.collector||'').toLowerCase().includes(q);
+    });
+  }
+
+  /* ---------------- rendering ---------------- */
+  function renderYearSwitch(){
+    const el = document.getElementById('yearSwitch');
+    el.innerHTML = '';
+    state.years.forEach(y=>{
+      const b = document.createElement('button');
+      b.className = 'qr-year-btn' + (y===state.year ? ' active' : '');
+      b.textContent = y;
+      b.onclick = async ()=>{
+        state.year = y;
+        if(!state.roster[y]) await loadYear(y);
+        renderAll();
+      };
+      el.appendChild(b);
+    });
+    const addBtn = document.createElement('button');
+    addBtn.className = 'qr-year-add';
+    addBtn.textContent = '+ year';
+    addBtn.onclick = async ()=>{
+      const y = prompt('Add a new ledger year (e.g. 2027):');
+      if(!y || !/^[0-9]{4}$/.test(y.trim())) return;
+      const yr = y.trim();
+      if(!state.years.includes(yr)) state.years.push(yr), state.years.sort();
+      state.year = yr;
+      if(!state.roster[yr]){ state.roster[yr] = []; await saveYear(yr); }
+      renderAll();
+    };
+    el.appendChild(addBtn);
+  }
+
+  function renderStats(){
+    const roster = currentRoster();
+    const totalCollected = roster.reduce((s,m)=> s + memberTotal(m), 0);
+    const expectedFull = roster.reduce((s,m)=> s + Number(m.amount||0)*12, 0);
+    const collectors = new Set(roster.map(m=> (m.collector||'').trim()).filter(Boolean));
+    const el = document.getElementById('statsRow');
+    el.innerHTML = `
+      <div class="qr-stat"><div class="label">Members</div><div class="value">${roster.length}</div></div>
+      <div class="qr-stat"><div class="label">Collected — ${state.year}</div><div class="value gold">$${fmt(totalCollected)}</div></div>
+      <div class="qr-stat"><div class="label">Full-year target</div><div class="value">$${fmt(expectedFull)}</div></div>
+      <div class="qr-stat"><div class="label">Collectors</div><div class="value blue">${collectors.size}</div></div>
+    `;
+  }
+
+  function renderCollectorFilter(){
+    const roster = currentRoster();
+    const sel = document.getElementById('collectorFilter');
+    const collectors = Array.from(new Set(roster.map(m=>(m.collector||'—').trim() || '—'))).sort();
+    const prev = state.collector;
+    sel.innerHTML = '<option value="all">All collectors</option>' +
+      collectors.map(c=>`<option value="${escAttr(c)}">${escHtml(c)}</option>`).join('');
+    sel.value = collectors.includes(prev) ? prev : 'all';
+    state.collector = sel.value;
+    sel.onchange = ()=>{ state.collector = sel.value; renderTable(); };
+  }
+
+  function renderTable(){
+    const roster = currentRoster();
+    const idxs = filteredIndices();
+
+    if(roster.length === 0){
+      document.querySelector('.qr-table-scroll').innerHTML =
+        `<div class="qr-empty"><b>No members yet.</b><br>Click “+ Add Member” to start this year's ledger.</div>`;
+      return;
+    }
+
+    let thead = `<thead><tr>
+      <th class="sticky-col" style="min-width:26px;">No</th>
+      <th class="sticky-col" style="left:40px; min-width:170px;">Name</th>
+      <th style="min-width:120px;">Resident</th>
+      <th style="min-width:130px;">Collector</th>
+      <th style="min-width:70px; text-align:right;">Amount</th>
+      ${MONTH_SHORT.map(m=>`<th class="month-th">${m}</th>`).join('')}
+      <th style="text-align:right;">Total</th>
+      <th style="text-align:right;">Avg</th>
+      <th></th>
+    </tr></thead>`;
+
+    let rows = idxs.map(i=>{
+      const m = roster[i];
+      const total = memberTotal(m);
+      const avg = memberAvg(m);
+      return `<tr data-idx="${i}">
+        <td class="no-col sticky-col">${i+1}</td>
+        <td class="sticky-col" style="left:40px;">
+          <input class="qr-cell-input name-input" data-field="name" value="${escAttr(m.name)}" />
+        </td>
+        <td><input class="qr-cell-input meta-input" data-field="resident" value="${escAttr(m.resident||'')}" placeholder="—" /></td>
+        <td><input class="qr-cell-input meta-input" data-field="collector" value="${escAttr(m.collector||'')}" placeholder="—" /></td>
+        <td><input class="qr-cell-input amount-input" data-field="amount" type="number" step="0.01" value="${m.amount}" /></td>
+        ${MONTHS.map(mo=>{
+          const paid = m.months[mo] !== null && m.months[mo] !== undefined && m.months[mo] !== 0;
+          return `<td style="text-align:center;">
+            <button class="qr-stamp${paid?' paid':''}" data-month="${mo}" title="${mo}">${paid? '$'+fmt(m.months[mo]) : '·'}</button>
+          </td>`;
+        }).join('')}
+        <td class="total-col">$${fmt(total)}</td>
+        <td class="avg-col">${avg? '$'+fmt(avg): '—'}</td>
+        <td><button class="qr-del" title="Remove member">✕</button></td>
+      </tr>`;
+    }).join('');
+
+    document.querySelector('.qr-table-scroll').innerHTML = `<table class="qr-table" id="ledgerTable">${thead}<tbody>${rows}</tbody></table>`;
+    attachRowHandlers();
+  }
+
+  function attachRowHandlers(){
+    const tbody = document.querySelector('#ledgerTable tbody');
+    if(!tbody) return;
+    tbody.querySelectorAll('tr').forEach(tr=>{
+      const idx = Number(tr.dataset.idx);
+      const roster = currentRoster();
+      const m = roster[idx];
+
+      tr.querySelectorAll('input[data-field]').forEach(inp=>{
+        inp.addEventListener('change', ()=>{
+          const field = inp.dataset.field;
+          if(field === 'amount') m.amount = parseFloat(inp.value) || 0;
+          else m[field] = inp.value;
+          saveYear(state.year);
+          if(field === 'resident' || field === 'collector'){ renderCollectorFilter(); renderStats(); }
+        });
+      });
+
+      tr.querySelectorAll('.qr-stamp').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const mo = btn.dataset.month;
+          if(m.months[mo]) m.months[mo] = null;
+          else m.months[mo] = Number(m.amount) || 10;
+          renderTable();
+          renderStats();
+          saveYear(state.year);
+        });
+      });
+
+      tr.querySelector('.qr-del').addEventListener('click', ()=>{
+        if(!confirm(`Remove ${m.name} from the ${state.year} ledger?`)) return;
+        roster.splice(idx,1);
+        renderAll();
+        saveYear(state.year);
+      });
+    });
+  }
+
+  async function renderAll(){
+    renderYearSwitch();
+    renderStats();
+    renderCollectorFilter();
+    renderTable();
+  }
+
+  document.getElementById('searchBox').addEventListener('input', (e)=>{ state.search = e.target.value; renderTable(); });
+
+  document.getElementById('addMemberBtn').addEventListener('click', ()=>{
+    currentRoster().push(newMember());
+    renderAll();
+    saveYear(state.year);
+    setTimeout(()=>{
+      const rows = document.querySelectorAll('#ledgerTable tbody tr');
+      const last = rows[rows.length-1];
+      if(last){ const inp = last.querySelector('input[data-field="name"]'); if(inp){ inp.focus(); inp.select(); } }
+    }, 50);
+  });
+
+  /* ---------------- settings modal ---------------- */
+  function openSettingsModal(firstRun){
+    const host = document.getElementById('modalHost');
+    const current = getApiUrl();
+    host.innerHTML = `
+      <div class="qr-modal-backdrop" id="modalBackdrop">
+        <div class="qr-modal">
+          <h2>${firstRun ? 'Connect your database' : 'Database settings'}</h2>
+          <p>Paste the Web App URL from your Google Apps Script deployment. This connects the ledger to your own free Google Sheet, so your data lives there permanently and updates live.</p>
+          <ol>
+            <li>Create a Google Sheet, then Extensions → Apps Script</li>
+            <li>Paste in the backend script (provided separately) and Deploy → New deployment → Web app (Execute as: Me, Access: Anyone)</li>
+            <li>Copy the URL ending in <code>/exec</code> and paste it below</li>
+          </ol>
+          <input id="apiUrlInput" type="text" placeholder="https://script.google.com/macros/s/…/exec" value="${escAttr(current)}" />
+          <div class="qr-modal-error" id="modalError" style="display:none;"></div>
+          <div class="qr-modal-actions">
+            ${firstRun ? '' : '<button class="qr-btn-ghost" id="modalCancel">Cancel</button>'}
+            <button class="qr-btn-primary" id="modalSave">Connect</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const close = ()=>{ host.innerHTML=''; };
+    if(!firstRun){
+      document.getElementById('modalCancel').onclick = close;
+    }
+    document.getElementById('modalSave').onclick = async ()=>{
+      const val = document.getElementById('apiUrlInput').value.trim();
+      const errEl = document.getElementById('modalError');
+      if(!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(val)){
+        errEl.textContent = 'That doesn\'t look like an Apps Script /exec URL yet.';
+        errEl.style.display = 'block';
+        return;
+      }
+      setApiUrl(val);
+      document.getElementById('modalSave').textContent = 'Connecting…';
+      const ok = await testConnection();
+      if(!ok){
+        errEl.textContent = 'Saved, but couldn\'t reach it: ' + state.connError + '. Double check the deployment access is set to "Anyone".';
+        errEl.style.display = 'block';
+        document.getElementById('modalSave').textContent = 'Connect';
+        return;
+      }
+      close();
+      state.roster = {};
+      await loadYear(state.year);
+      renderAll();
+    };
+  }
+  document.getElementById('settingsBtn').addEventListener('click', ()=> openSettingsModal(false));
+
+  (async function init(){
+    renderConnBanner();
+    const ok = await testConnection();
+    if(ok){
+      await loadYear(state.year);
+      renderAll();
+    } else if(getApiUrl()){
+      // URL set but unreachable — still show local seed data so the page isn't blank
+      await loadYear(state.year);
+      renderAll();
+    }
+  })();
+})();
+</script>
